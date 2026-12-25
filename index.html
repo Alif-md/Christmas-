@@ -600,6 +600,9 @@ requestAnimationFrame(frame);
     label.textContent = message;
   };
 
+  let hasStarted = false;
+  audio.loop = false;
+
   button.addEventListener('click', async () => {
     if (!audio.paused) {
       audio.pause();
@@ -608,12 +611,31 @@ requestAnimationFrame(frame);
     }
     try {
       audio.volume = 0.8;
+      if (!hasStarted) {
+        if (audio.readyState < 1) {
+          await new Promise((resolve, reject) => {
+            audio.addEventListener('loadedmetadata', resolve, { once: true });
+            audio.addEventListener('error', reject, { once: true });
+          });
+        }
+        audio.currentTime = 5;
+        hasStarted = true;
+      }
       await audio.play();
       setState(true, 'Pause music');
     } catch (error) {
       console.error('Christmas background music could not play:', error);
       setState(false, 'Tap to retry');
     }
+  });
+
+  audio.addEventListener('ended', () => {
+    if (!hasStarted) return;
+    audio.currentTime = 5;
+    audio.play().catch(error => {
+      console.error('Christmas background music could not restart:', error);
+      setState(false, 'Tap to retry');
+    });
   });
 
   audio.addEventListener('play', () => setState(true, 'Pause music'));
