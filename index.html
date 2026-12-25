@@ -584,5 +584,44 @@ document.getElementById('globeHotspot').addEventListener('click',()=>{openOverla
 
 requestAnimationFrame(frame);
 </script>
+
+<script id="christmas-music-control-fix">
+(() => {
+  const audio = document.getElementById('backgroundMusic');
+  const button = document.getElementById('musicToggle');
+  const label = document.getElementById('musicLabel');
+  if (!audio || !button || !label) return;
+
+  const setState = (playing, message) => {
+    button.setAttribute('aria-pressed', String(playing));
+    button.setAttribute('aria-label', playing ? 'Pause background music' : 'Play background music');
+    label.textContent = message;
+  };
+
+  button.addEventListener('click', async () => {
+    if (!audio.paused) {
+      audio.pause();
+      setState(false, 'Play music');
+      return;
+    }
+    try {
+      audio.volume = 0.8;
+      await audio.play();
+      setState(true, 'Pause music');
+    } catch (error) {
+      console.error('Christmas background music could not play:', error);
+      setState(false, 'Tap to retry');
+    }
+  });
+
+  audio.addEventListener('play', () => setState(true, 'Pause music'));
+  audio.addEventListener('pause', () => setState(false, 'Play music'));
+  audio.addEventListener('error', () => {
+    console.error('Christmas background music failed to load:', audio.error);
+    setState(false, 'Music unavailable');
+  });
+})();
+</script>
+
 </body>
 </html>
