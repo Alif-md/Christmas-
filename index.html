@@ -601,7 +601,21 @@ requestAnimationFrame(frame);
   };
 
   let hasStarted = false;
+  let seekToFiveWhenReady = false;
   audio.loop = false;
+  audio.preload = 'auto';
+
+  // Start loading the MP3 as the page opens. The previous version waited for
+  // loadedmetadata while preload="none", so the event might never fire.
+  audio.load();
+
+  audio.addEventListener('loadedmetadata', () => {
+    if (seekToFiveWhenReady) {
+      seekToFiveWhenReady = false;
+      try { audio.currentTime = Math.min(5, Math.max(0, audio.duration - 0.25)); }
+      catch (error) { console.warn('Could not skip the intro:', error); }
+    }
+  });
 
   button.addEventListener('click', async () => {
     if (!audio.paused) {
@@ -609,18 +623,19 @@ requestAnimationFrame(frame);
       setState(false, 'Play music');
       return;
     }
+
     try {
       audio.volume = 0.8;
       if (!hasStarted) {
-        if (audio.readyState < 1) {
-          await new Promise((resolve, reject) => {
-            audio.addEventListener('loadedmetadata', resolve, { once: true });
-            audio.addEventListener('error', reject, { once: true });
-          });
+        if (audio.readyState >= 1) {
+          audio.currentTime = Math.min(5, Math.max(0, audio.duration - 0.25));
+        } else {
+          seekToFiveWhenReady = true;
         }
-        audio.currentTime = 5;
         hasStarted = true;
       }
+      // Call play() directly from the tap handler so mobile browsers retain
+      // the user's playback gesture.
       await audio.play();
       setState(true, 'Pause music');
     } catch (error) {
@@ -631,7 +646,8 @@ requestAnimationFrame(frame);
 
   audio.addEventListener('ended', () => {
     if (!hasStarted) return;
-    audio.currentTime = 5;
+    try { audio.currentTime = Math.min(5, Math.max(0, audio.duration - 0.25)); }
+    catch (error) { console.error('Could not restart Christmas music:', error); }
     audio.play().catch(error => {
       console.error('Christmas background music could not restart:', error);
       setState(false, 'Tap to retry');
