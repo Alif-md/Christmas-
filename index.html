@@ -27,7 +27,6 @@
   .polaroid:nth-child(even) { animation-delay: -1.3s; }
   .polaroid:nth-child(3n) { animation-delay: -2.1s; }
   .polaroid img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background:#e9dfcd; display: block; }
-  .polaroid .p-date { display: block; text-align: center; margin-top: 6px; font-size: 10px; color: #8a5a2a; letter-spacing: 0.03em; }
   .polaroid .p-note { display: block; text-align: center; margin-top: 2px; font-size: 11px; color: #3a2a1a; line-height: 1.25; }
   .viewer-img { display: block; max-width: 88vw; max-height: 68vh; border: 6px solid #fff8e8; box-shadow: 0 0 30px rgba(255,170,80,0.5); transform: scale(0.6); opacity: 0; transition: transform 0.4s ease-out, opacity 0.4s ease-out; }
   .viewer-img.show { transform: scale(1); opacity: 1; }
@@ -128,7 +127,7 @@
  .memory-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px 3px 8px;}
  .memory-row .string{display:none;}
  .polaroid{width:100%;box-sizing:border-box;animation:none;}
- .polaroid .p-date{font-size:11px;} .polaroid .p-note{font-size:12px;}
+ .polaroid .p-note{font-size:12px;}
  .viewer-img{max-width:100%;max-height:70dvh;margin:0 auto;}
  .viewer-caption{max-width:100%;padding:0 5px;overflow-wrap:anywhere;}
  #photoOverlay .panel{padding-top:48px!important;}
@@ -232,19 +231,19 @@
    thumb = small pixel-art version shown on the fireplace (falls back to c1/c2). ===== */
 const photos = [
   { src: "assets/photo-1.webp", thumb: "assets/thumb-1.png",
-    date: "17 July 2025", note: "our first date my love", c1: "#515b4f", c2: "#827d72" },
+    note: "our first date my love", c1: "#515b4f", c2: "#827d72" },
   { src: "assets/photo-2.webp", thumb: "assets/thumb-2.png",
-    date: "31 December 2025", note: "our last winters date/meetup", c1: "#7c6559", c2: "#74696c" },
+    note: "our last winters date/meetup", c1: "#7c6559", c2: "#74696c" },
   { src: "assets/photo-3.webp", thumb: "assets/thumb-3.png",
-    date: "14 February 2026", note: "A special date with you", c1: "#7b7c58", c2: "#767860" },
+    note: "A special date with you", c1: "#7b7c58", c2: "#767860" },
   { src: "assets/photo-4.webp", thumb: "assets/thumb-4.png",
-    date: "14 June 2026", note: "a secret \uD83D\uDE09", c1: "#47443e", c2: "#42413a" },
+    note: "a secret \uD83D\uDE09", c1: "#47443e", c2: "#42413a" },
   { src: "assets/photo-5.webp", thumb: "assets/thumb-5.png",
-    date: "28 September 2026", note: "just because", c1: "#9f968a", c2: "#91827c" },
+    note: "just because", c1: "#9f968a", c2: "#91827c" },
   { src: "assets/photo-6.webp", thumb: "assets/thumb-6.png",
-    date: "12 October 2026", note: "a special day with you", c1: "#89846f", c2: "#958a7a" }
+    note: "a special day with you", c1: "#89846f", c2: "#958a7a" }
 ];
-const photoLabel = p => p.note ? p.date + " \u00B7 " + p.note : p.date;
+const photoLabel = p => p.note || "Photo";
 const thumb = p => p.src || "data:image/svg+xml;utf8," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" shape-rendering="crispEdges"><rect width="100" height="60" fill="${p.c1}"/><rect y="60" width="100" height="40" fill="${p.c2}"/><circle cx="72" cy="28" r="9" fill="#fff3c0" opacity=".8"/></svg>`);
 const photoThumbs = photos.map(p => {
@@ -436,10 +435,7 @@ function openMemories() {
     const img = document.createElement("img");
     img.src = thumb(p);
     img.alt = photoLabel(p);
-    const date = document.createElement("span");
-    date.className = "p-date";
-    date.textContent = p.date;
-    card.append(img, date);
+    card.append(img);
     if (p.note) {
       const note = document.createElement("span");
       note.className = "p-note";
@@ -459,10 +455,7 @@ function openPhoto(i) {
   img.alt = photoLabel(p);
   const cap = document.getElementById("viewerCaption");
   cap.innerHTML = "";
-  const d = document.createElement("strong");
-  d.textContent = p.date;
-  cap.append(d);
-  if (p.note) cap.append(document.createTextNode(" \u00B7 " + p.note));
+  if (p.note) cap.textContent = p.note;
   openOverlay("photoOverlay");
   requestAnimationFrame(() => img.classList.add("show"));
 }
